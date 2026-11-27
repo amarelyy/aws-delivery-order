@@ -15,7 +15,7 @@ services:
     restart: unless-stopped
 
   notification-service:
-    image: ${ECR_REGISTRY:-local}/pizza-notification-service:latest
+    image: ${ECR_REGISTRY:-local}/pizza-notification-services:latest
     build: ./services/notification-service
     # No ports: reachable only on the internal Compose network
     restart: unless-stopped
