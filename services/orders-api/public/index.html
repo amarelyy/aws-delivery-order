@@ -3,10 +3,130 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pizza Delivery Orders</title>
+  <title>Pizza Rail</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d7261e' stroke='%23111' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Phudu:wght@600;800;900&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <h1>Pizza Delivery Orders</h1>
-  <!-- TODO: customer order form and staff table with status buttons -->
+  <div class="awning-shadow" aria-hidden="true"><div class="awning"></div></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Pizza Rail</h1>
+      <span>Kitchen</span>
+    </div>
+    <nav class="tabs" aria-label="Order views">
+      <a class="pill" href="#active" data-view="active">Active <b id="count-active">0</b></a>
+      <a class="pill" href="#done" data-view="done">Done <b id="count-done">0</b></a>
+    </nav>
+    <div class="tools">
+      <time id="clock"></time>
+      <button type="button" class="btn btn-red" id="new-order">+ New order</button>
+    </div>
+  </header>
+
+  <p class="alert" id="alert" role="alert" hidden></p>
+
+  <main>
+    <div id="view-active">
+      <section>
+        <h2 class="section-title">Pending <b id="count-pending">0</b></h2>
+        <div class="rail" id="rail-pending"></div>
+        <p class="empty" id="empty-pending" hidden>No pending orders.</p>
+      </section>
+      <section>
+        <h2 class="section-title section-title-blue">In progress <b id="count-in_progress">0</b></h2>
+        <div class="rail" id="rail-in_progress"></div>
+        <p class="empty" id="empty-in_progress" hidden>Nothing in the oven.</p>
+      </section>
+    </div>
+
+    <div id="view-done" hidden>
+      <section>
+        <h2 class="section-title">Done</h2>
+        <div class="rail" id="rail-done"></div>
+        <p class="empty" id="empty-done" hidden>No finished orders yet.</p>
+      </section>
+    </div>
+  </main>
+
+  <template id="ticket-template">
+    <article class="ticket">
+      <div class="ticket-head">
+        <span class="ticket-id"></span>
+        <span class="ticket-timer"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <div class="ticket-meta">
+        <div>
+          <strong class="ticket-customer"></strong>
+          <span class="ticket-address"></span>
+        </div>
+        <span class="badge"></span>
+      </div>
+      <div class="ticket-item">
+        <span class="qty"></span>
+        <span class="pizza"></span>
+      </div>
+      <div class="ticket-actions">
+        <div class="ticket-links">
+          <button type="button" class="link" data-action="edit">Edit</button>
+          <button type="button" class="link" data-action="delete">Delete</button>
+        </div>
+        <button type="button" class="btn btn-main"></button>
+      </div>
+    </article>
+  </template>
+
+  <dialog id="create-dialog" aria-labelledby="create-title">
+    <form id="create-form">
+      <h2 id="create-title">New order</h2>
+      <label>Customer name
+        <input name="customer_name" maxlength="200" required autocomplete="off">
+      </label>
+      <label>Pizza
+        <input name="pizza_name" maxlength="200" required list="pizzas" autocomplete="off">
+      </label>
+      <datalist id="pizzas">
+        <option value="Margherita"></option>
+        <option value="Pepperoni"></option>
+        <option value="Hawaiian"></option>
+        <option value="Quattro Formaggi"></option>
+        <option value="Veggie"></option>
+      </datalist>
+      <label>Quantity
+        <input name="quantity" type="number" min="1" step="1" value="1" required>
+      </label>
+      <label>Delivery address
+        <input name="delivery_address" maxlength="200" required autocomplete="off">
+      </label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-red">Place order</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <h2 id="edit-title">Edit order</h2>
+      <label>Quantity
+        <input name="quantity" type="number" min="1" step="1" required>
+      </label>
+      <label>Delivery address
+        <input name="delivery_address" maxlength="200" required autocomplete="off">
+      </label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-red">Save</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

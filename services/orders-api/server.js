@@ -1,4 +1,6 @@
+const fs = require('node:fs');
 const http = require('node:http');
+const { join } = require('node:path');
 const { Pool } = require('pg');
 
 const PORT = 3000;
@@ -8,6 +10,18 @@ const MAX_INT = 2147483647;
 
 // Target status -> the only status it can be reached from
 const PREVIOUS_STATUS = { in_progress: 'pending', done: 'in_progress' };
+
+// Only these files are served, so a request path never reaches the file system
+const STATIC_FILES = Object.fromEntries(
+  [
+    ['/', 'index.html', 'text/html'],
+    ['/styles.css', 'styles.css', 'text/css'],
+    ['/app.js', 'app.js', 'text/javascript'],
+  ].map(([url, file, type]) => [
+    url,
+    { type: `${type}; charset=utf-8`, content: fs.readFileSync(join(__dirname, 'public', file)) },
+  ]),
+);
 
 const { DATABASE_URL, NOTIFY_URL } = process.env;
 if (!DATABASE_URL) {
@@ -188,7 +202,12 @@ async function handle(req, res) {
     return req.method === 'PUT' ? updateOrder(req, res, id) : deleteOrder(res, id);
   }
 
-  // TODO: serve public/index.html at GET /
+  if (req.method === 'GET' && Object.hasOwn(STATIC_FILES, path)) {
+    const { type, content } = STATIC_FILES[path];
+    res.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' });
+    return res.end(content);
+  }
+
   throw new HttpError(404, 'Not found');
 }
 
