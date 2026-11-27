@@ -1,0 +1,9 @@
+# Local working notes (not part of the repo)
+command/
+
+# Secrets
+.env
+
+# Dependencies and logs
+node_modules/
+*.log
